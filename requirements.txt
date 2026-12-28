@@ -1,0 +1,13 @@
+# Server (laptop / cloud). Use the SAME tensorflow version as the deployed notebook run printed
+# (see models/ensemble_config.json -> tensorflow_version: 2.21.0 for seed 1, 2.20.0 for seed 42).
+Flask>=3.0
+tensorflow>=2.20
+numpy
+opencv-python-headless
+pillow
+lime
+scikit-image
+requests
+# Optional cloud sync (only if SYNC_BACKEND=sheets or firebase)
+# gspread
+# firebase-admin

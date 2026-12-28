@@ -1,0 +1,12 @@
+instance/
+models/*.keras
+models/*.tflite
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+venv311/
+*.db
+*.db-wal
+*.db-shm

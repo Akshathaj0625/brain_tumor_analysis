@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brain Tumor Analysis</title>
+<style>
+:root{
+  --bg:#f6f3f4; --card:#ffffff; --ink:#1f1a1c; --muted:#6b6165; --line:#e2dadd;
+  --accent:#7A1F3D; --accent-soft:#B9A3AC; --accent-ink:#ffffff;
+  --green:#1f7a4d; --green-bg:#e4f3ea; --amber:#9a6200; --amber-bg:#fdf0d5; --red:#a3262a; --red-bg:#fbe5e6;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#171316; --card:#221c20; --ink:#f1eaed; --muted:#a79ca1; --line:#3a3036;
+    --accent:#c4577c; --accent-soft:#6b4a58; --accent-ink:#ffffff;
+    --green:#5fd194; --green-bg:#16301f; --amber:#f0b44a; --amber-bg:#35280f; --red:#ff8f93; --red-bg:#3b1a1c; }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:var(--accent);color:var(--accent-ink);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header h1{font-size:1.15rem;margin:0}
+header .who{font-size:.9rem;display:flex;gap:10px;align-items:center}
+.banner{background:var(--amber-bg);color:var(--amber);padding:8px 20px;font-size:.88rem;border-bottom:1px solid var(--line)}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.card h2{font-size:1.02rem;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:8px 14px}
+button.secondary{background:transparent;color:var(--accent)}
+button.ok{background:var(--green);border-color:var(--green)}
+button.bad{background:var(--red);border-color:var(--red)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=email],input[type=password]{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 3px}
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.tabs button{flex:1}
+.err{color:var(--red);font-size:.9rem;margin-top:8px;min-height:1.2em}
+.drop{border:2px dashed var(--accent-soft);border-radius:10px;padding:22px;text-align:center;color:var(--muted);cursor:pointer}
+.drop.over{border-color:var(--accent);background:var(--bg)}
+.preview{max-width:100%;max-height:260px;border-radius:8px;margin-top:10px;display:block}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.badge{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:600;font-size:.9rem}
+.badge.green{background:var(--green-bg);color:var(--green)}
+.badge.amber{background:var(--amber-bg);color:var(--amber)}
+.badge.red{background:var(--red-bg);color:var(--red)}
+.badge.grey{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.result-head{border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.result-head.green{background:var(--green-bg)} .result-head.amber{background:var(--amber-bg)} .result-head.red{background:var(--red-bg)}
+.result-head .big{font-size:1.25rem;font-weight:700}
+.result-head.green .big{color:var(--green)} .result-head.amber .big{color:var(--amber)} .result-head.red .big{color:var(--red)}
+.bar{display:grid;grid-template-columns:130px 1fr 56px;gap:8px;align-items:center;font-size:.9rem;margin:4px 0}
+.bar .track{background:var(--bg);border:1px solid var(--line);border-radius:6px;height:12px;overflow:hidden}
+.bar .fill{background:var(--accent);height:100%}
+.bar.top .fill{background:var(--accent)} .bar:not(.top) .fill{background:var(--accent-soft)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+tr.click{cursor:pointer} tr.click:hover{background:var(--bg)}
+.imgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.imgs figure{margin:0}
+.imgs img{width:100%;border-radius:8px;border:1px solid var(--line);background:var(--bg);min-height:120px;object-fit:contain}
+.imgs figcaption{font-size:.82rem;color:var(--muted);margin-top:3px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.seg button{padding:3px 10px;font-size:.82rem}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.muted{color:var(--muted);font-size:.88rem}
+.hidden{display:none}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.dot.green{background:var(--green)} .dot.amber{background:var(--amber)} .dot.red{background:var(--red)}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes s{to{transform:rotate(360deg)}}
+textarea{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Brain Tumor Analysis</h1>
+  <div class="who hidden" id="who"><span id="whoText"></span><button class="secondary" id="logoutBtn" style="color:#fff;border-color:#fff">Log out</button></div>
+</header>
+<div class="banner">Research prototype for MRI classification. <b>Not a medical diagnosis.</b> Every result must be reviewed by a qualified specialist.</div>
+
+<main>
+  <div class="card hidden" id="modelWarn" style="border-color:var(--red)"></div>
+
+  <!-- Login / register -->
+  <section id="authView" style="max-width:420px;margin:0 auto">
+    <div class="card">
+      <div class="tabs">
+        <button id="tabLogin">Log in</button>
+        <button id="tabReg" class="secondary">Register</button>
+      </div>
+      <form id="authForm" autocomplete="on">
+        <div id="nameWrap" class="hidden"><label for="name">Name</label><input type="text" id="name" autocomplete="name"></div>
+        <label for="email">Email</label><input type="email" id="email" autocomplete="email" required>
+        <label for="pw">Password (at least 8 characters)</label><input type="password" id="pw" autocomplete="current-password" required>
+        <div class="row"><button type="submit" id="authBtn">Log in</button></div>
+        <div class="err" id="authErr"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main application -->
+  <section id="appView" class="hidden">
+    <div class="grid">
+      <div class="card">
+        <h2>1. Upload an MRI image</h2>
+        <div class="drop" id="drop">Drop a PNG or JPG here, or click to choose<input type="file" id="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" class="hidden"></div>
+        <img id="preview" class="preview hidden" alt="Selected MRI">
+        <div class="row">
+          <label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="lime" checked> Also create the LIME explanation (slower)</label>
+        </div>
+        <div class="row"><button id="analyze" disabled>Analyze</button><span id="busy" class="muted hidden"><span class="spinner"></span>Analyzing...</span></div>
+        <div class="err" id="upErr"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. History</h2>
+        <label id="allWrap" class="hidden" style="margin:0 0 6px;color:var(--ink)"><input type="checkbox" id="allUsers"> Show all users' records</label>
+        <div style="overflow-x:auto"><table id="hist"><thead><tr><th>Date</th><th>File</th><th>Result</th><th>Review</th></tr></thead><tbody></tbody></table></div>
+        <div class="row"><button class="secondary" id="more">Load more</button><span class="muted" id="histInfo"></span></div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="resCard">
+      <h2>Result</h2>
+      <div id="resHead" class="result-head"></div>
+      <div class="grid">
+        <div>
+          <h2 style="font-size:.95rem">Class probabilities (ensemble)</h2>
+          <div id="probs"></div>
+          <h2 style="font-size:.95rem;margin-top:14px">Individual models</h2>
+          <table id="perModel"><thead><tr><th>Model</th><th>Prediction</th><th>Confidence</th></tr></thead><tbody></tbody></table>
+          <p class="muted" id="meta"></p>
+        </div>
+        <div>
+          <h2 style="font-size:.95rem">Explanations</h2>
+          <div class="imgs">
+            <figure><img id="imgOrig" alt="Original scan"><figcaption>Original scan</figcaption></figure>
+            <figure><img id="imgCam" alt="Grad-CAM"><figcaption id="camCap">Grad-CAM</figcaption><div class="seg" id="camSeg"></div></figure>
+            <figure><div id="limeWrap"></div><figcaption id="limeCap">LIME</figcaption></figure>
+          </div>
+          <p class="muted">Grad-CAM and LIME show which image regions influenced the prediction. They are a review aid and do not always match the tumor.</p>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+        <h2 style="font-size:.95rem">PDF report</h2>
+        <div class="row" style="margin-top:0"><button id="genBtn" type="button">Generate report</button><span class="muted" id="genMsg"></span></div>
+        <div id="sendBox" class="hidden">
+          <label for="mailTo">Send the report to this e-mail address</label>
+          <div class="row" style="margin-top:4px"><input type="email" id="mailTo" placeholder="name@example.com" style="max-width:340px"><button id="mailBtn" type="button">Send report</button><button class="secondary" id="dlPdf" type="button">Download PDF</button></div>
+          <div class="muted" id="mailMsg" style="margin-top:6px"></div>
+        </div>
+      </div>
+
+      <div id="revBox" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+        <h2 style="font-size:.95rem">Reviewer decision</h2>
+        <textarea id="note" rows="2" maxlength="500" placeholder="Optional note (max 500 characters)"></textarea>
+        <div class="row"><button class="ok" id="approve">Approve</button><button class="bad" id="reject">Reject</button><span id="revMsg" class="muted"></span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var API="/api/v1";
+var NAMES={glioma:"Glioma tumor",meningioma:"Meningioma tumor",notumor:"No tumor",pituitary:"Pituitary tumor"};
+var MODEL_LABEL={mobilenetv2:"MobileNetV2",efficientnetb0:"EfficientNetB0",resnet50v2:"ResNet50V2",ensemble:"Ensemble"};
+var $=function(id){return document.getElementById(id)};
+var state={pdfUrl:null,mailReady:true,user:null,file:null,current:null,offset:0,total:0,limeTimer:null,mode:"login"};
+
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function show(id,on){$(id).classList.toggle("hidden",!on)}
+function pct(x){return (x*100).toFixed(1)+"%"}
+function label(k){return NAMES[k]||k}
+
+function api(path,opt){
+  opt=opt||{};
+  return fetch(API+path,opt).then(function(r){
+    return r.json().catch(function(){return {}}).then(function(j){
+      if(!r.ok){var e=new Error(j.error||("Request failed ("+r.status+")"));e.status=r.status;throw e}
+      return j;
+    });
+  });
+}
+
+/* ---------- status / auth ---------- */
+function loadHealth(){
+  api("/health").then(function(h){
+    var box=$("modelWarn");
+    if(!h.models_loaded){
+      box.classList.remove("hidden");
+      box.textContent="The models are not loaded, so analysis is unavailable. "+(h.model_error&&h.model_error.message?h.model_error.message:"");
+      $("analyze").dataset.noModels="1";
+    }else{box.classList.add("hidden");delete $("analyze").dataset.noModels}
+    state.mailReady=!!h.email_ready;
+    updateAnalyze();
+  }).catch(function(){});
+}
+function setMode(m){
+  state.mode=m;
+  $("tabLogin").className=m==="login"?"":"secondary";
+  $("tabReg").className=m==="register"?"":"secondary";
+  show("nameWrap",m==="register");
+  $("authBtn").textContent=m==="login"?"Log in":"Create account";
+  $("pw").autocomplete=m==="login"?"current-password":"new-password";
+  $("authErr").textContent="";
+}
+function setUser(u){
+  state.user=u;
+  show("authView",!u);show("appView",!!u);show("who",!!u);
+  if(u){
+    $("whoText").textContent=u.name+" ("+u.role+")";
+    show("allWrap",u.role==="admin");
+    state.offset=0;$("hist").tBodies[0].innerHTML="";loadHistory();
+  }
+}
+$("tabLogin").onclick=function(){setMode("login")};
+$("tabReg").onclick=function(){setMode("register")};
+$("authForm").onsubmit=function(ev){
+  ev.preventDefault();
+  var email=$("email").value.trim(),pw=$("pw").value;
+  $("authErr").textContent="";
+  var go=function(){
+    return api("/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email,password:pw})})
+      .then(function(){$("pw").value="";return api("/auth/me")})
+      .then(setUser);
+  };
+  var p=state.mode==="register"
+    ? api("/auth/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("name").value.trim()||"User",email:email,password:pw})}).then(go)
+    : go();
+  p.catch(function(e){$("authErr").textContent=e.message});
+};
+$("logoutBtn").onclick=function(){
+  api("/auth/logout",{method:"POST"}).finally(function(){
+    clearTimeout(state.limeTimer);state.current=null;show("resCard",false);setUser(null);
+  });
+};
+
+/* ---------- upload ---------- */
+function pick(f){
+  $("upErr").textContent="";
+  if(!f)return;
+  if(!/\.(png|jpe?g)$/i.test(f.name)){$("upErr").textContent="Only PNG and JPG images are allowed.";return}
+  state.file=f;
+  var u=URL.createObjectURL(f);$("preview").src=u;show("preview",true);
+  updateAnalyze();
+}
+function updateAnalyze(){$("analyze").disabled=!state.file||!!$("analyze").dataset.noModels}
+var drop=$("drop");
+drop.onclick=function(){$("file").click()};
+$("file").onchange=function(){pick(this.files[0])};
+drop.ondragover=function(e){e.preventDefault();drop.classList.add("over")};
+drop.ondragleave=function(){drop.classList.remove("over")};
+drop.ondrop=function(e){e.preventDefault();drop.classList.remove("over");pick(e.dataTransfer.files[0])};
+$("analyze").onclick=function(){
+  if(!state.file)return;
+  var fd=new FormData();fd.append("image",state.file);fd.append("lime",$("lime").checked?"1":"0");
+  $("upErr").textContent="";$("analyze").disabled=true;show("busy",true);
+  api("/predict",{method:"POST",body:fd}).then(function(r){
+    showResult(r);state.offset=0;$("hist").tBodies[0].innerHTML="";loadHistory();
+  }).catch(function(e){
+    if(e.status===401){setUser(null)}
+    $("upErr").textContent=e.message;
+  }).finally(function(){show("busy",false);updateAnalyze()});
+};
+
+/* ---------- result ---------- */
+function reasonText(r){
+  var a=r.agreement.split("/");
+  if(a[0]!==a[1])return "The models do not agree ("+r.agreement+"). A specialist should review this case.";
+  return "The confidence is below the review threshold. A specialist should review this case.";
+}
+function showResult(r){
+  state.current=r;
+  clearTimeout(state.limeTimer);
+  show("resCard",true);
+  var head=$("resHead");head.className="result-head "+r.indicator;head.innerHTML="";
+  var big;
+  if(r.uncertain)big="Needs human review";
+  else if(r.indicator==="green")big="No tumor detected";
+  else big=r.display_name;
+  head.appendChild(el("div","big",big));
+  head.appendChild(el("div","",
+    "Predicted: "+r.display_name+" with "+pct(r.confidence)+" confidence. Models in agreement: "+r.agreement+"."));
+  if(r.uncertain)head.appendChild(el("div","muted",reasonText(r)));
+
+  var pb=$("probs");pb.innerHTML="";
+  Object.keys(r.probabilities).sort(function(a,b){return r.probabilities[b]-r.probabilities[a]}).forEach(function(k,i){
+    var row=el("div","bar"+(i===0?" top":""));
+    row.appendChild(el("span","",label(k)));
+    var tr=el("div","track"),fl=el("div","fill");fl.style.width=(r.probabilities[k]*100).toFixed(1)+"%";tr.appendChild(fl);row.appendChild(tr);
+    row.appendChild(el("span","",pct(r.probabilities[k])));
+    pb.appendChild(row);
+  });
+  var tb=$("perModel").tBodies[0];tb.innerHTML="";
+  r.per_model.forEach(function(m){
+    var tr=el("tr");
+    tr.appendChild(el("td","",MODEL_LABEL[m.name]||m.name));
+    tr.appendChild(el("td","",label(m.predicted_class)));
+    tr.appendChild(el("td","",pct(m.confidence)));
+    tb.appendChild(tr);
+  });
+  $("meta").textContent="File: "+r.image_name+" | Model version: "+r.model_version+" | "+r.disclaimer;
+
+  $("imgOrig").src=r.explanations.original;
+  showCam(r);showLime(r);showReview(r);showMail(r);
+  $("resCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function showCam(r){
+  var ex=r.explanations,seg=$("camSeg");seg.innerHTML="";
+  var keys=Object.keys(ex.gradcam||{});
+  if(ex.gradcam_status!=="ready"||!keys.length){
+    $("imgCam").removeAttribute("src");$("camCap").textContent="Grad-CAM not available";return;
+  }
+  var first=keys.indexOf("ensemble")>=0?"ensemble":keys[0];
+  function pickCam(k){
+    $("imgCam").src=ex.gradcam[k];$("camCap").textContent="Grad-CAM: "+(MODEL_LABEL[k]||k);
+    Array.prototype.forEach.call(seg.children,function(b){b.classList.toggle("on",b.dataset.k===k)});
+  }
+  keys.forEach(function(k){var b=el("button","secondary",MODEL_LABEL[k]||k);b.dataset.k=k;b.type="button";b.onclick=function(){pickCam(k)};seg.appendChild(b)});
+  pickCam(first);
+}
+function showLime(r){
+  var w=$("limeWrap");w.innerHTML="";var st=r.explanations.lime_status;
+  if(st==="ready"&&r.explanations.lime){
+    var im=el("img");im.alt="LIME explanation";im.src=r.explanations.lime;w.appendChild(im);$("limeCap").textContent="LIME explanation";
+  }else if(st==="pending"){
+    w.appendChild(el("div","muted","")).innerHTML='<span class="spinner"></span>Creating the LIME explanation...';
+    $("limeCap").textContent="LIME (in progress)";
+    var id=r.id,tries=0;
+    (function poll(){
+      state.limeTimer=setTimeout(function(){
+        api("/predictions/"+id).then(function(n){
+          if(!state.current||state.current.id!==id)return;
+          if(n.explanations.lime_status==="pending"&&++tries<150){poll();return}
+          state.current=n;showLime(n);showMail(n);
+        }).catch(function(){});
+      },2000);
+    })();
+  }else{
+    w.appendChild(el("div","muted",st==="failed"?"The LIME explanation could not be created.":"LIME was not requested for this scan."));
+    $("limeCap").textContent="LIME explanation (not available)";
+  }
+}
+function showReview(r){
+  var isAdmin=state.user&&state.user.role==="admin";
+  show("revBox",isAdmin);$("revMsg").textContent="";
+  var s=r.review&&r.review.status;
+  if(isAdmin){
+    $("note").value=(r.review&&r.review.note)||"";
+    if(s&&s!=="pending")$("revMsg").textContent="Current status: "+s+(r.review.reviewed_at?" ("+r.review.reviewed_at+")":"");
+  }
+}
+function showMail(r){
+  /* a new result: the report has to be generated again */
+  if(state.pdfUrl){URL.revokeObjectURL(state.pdfUrl);state.pdfUrl=null}
+  show("sendBox",false);$("mailMsg").textContent="";$("genMsg").textContent="";
+  var pend=r.explanations.lime_status==="pending";
+  $("genBtn").disabled=pend;
+  $("genBtn").textContent="Generate report";
+  if(pend)$("genMsg").textContent="Please wait until the LIME explanation is finished, so it can be included.";
+}
+$("genBtn").onclick=function(){
+  if(!state.current)return;
+  var id=state.current.id,b=$("genBtn");
+  b.disabled=true;$("genMsg").textContent="Generating the PDF report...";
+  fetch(API+"/predictions/"+id+"/report.pdf").then(function(r){
+    if(!r.ok)throw new Error("The report could not be created ("+r.status+").");
+    return r.blob();
+  }).then(function(blob){
+    if(!state.current||state.current.id!==id)return;
+    state.pdfUrl=URL.createObjectURL(blob);
+    $("genMsg").textContent="Report ready ("+Math.max(1,Math.round(blob.size/1024))+" KB).";
+    b.textContent="Generate again";
+    if(!$("mailTo").value&&state.user&&state.user.email)$("mailTo").value=state.user.email;
+    show("sendBox",true);
+    $("mailBtn").disabled=!state.mailReady;
+    $("mailMsg").textContent=state.mailReady?"":"E-mail sending is not set up on the server (see README). You can still download the PDF.";
+  }).catch(function(e){$("genMsg").textContent=e.message}).finally(function(){b.disabled=false});
+};
+$("dlPdf").onclick=function(){
+  if(!state.pdfUrl)return;
+  var a=document.createElement("a");a.href=state.pdfUrl;a.download="report_"+state.current.id.slice(0,8)+".pdf";
+  document.body.appendChild(a);a.click();a.remove();
+};
+$("mailBtn").onclick=function(){
+  if(!state.current)return;
+  var to=$("mailTo").value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){$("mailMsg").textContent="Enter a valid e-mail address.";return}
+  var b=$("mailBtn");b.disabled=true;$("mailMsg").textContent="Sending...";
+  api("/predictions/"+state.current.id+"/email-report",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({to:to})})
+    .then(function(j){$("mailMsg").textContent=j.message})
+    .catch(function(e){$("mailMsg").textContent=e.message})
+    .finally(function(){b.disabled=!state.mailReady});
+};
+function decide(status){
+  if(!state.current)return;
+  $("revMsg").textContent="Saving...";
+  api("/predictions/"+state.current.id+"/review",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({status:status,note:$("note").value})}).then(function(n){
+      state.current=n;$("revMsg").textContent="Saved: "+n.review.status;state.offset=0;$("hist").tBodies[0].innerHTML="";loadHistory();
+    }).catch(function(e){$("revMsg").textContent=e.message});
+}
+$("approve").onclick=function(){decide("approved")};
+$("reject").onclick=function(){decide("rejected")};
+
+/* ---------- history ---------- */
+function loadHistory(){
+  var all=state.user&&state.user.role==="admin"&&$("allUsers").checked?"&all=1":"";
+  api("/predictions?limit=10&offset="+state.offset+all).then(function(d){
+    state.total=d.total;
+    var tb=$("hist").tBodies[0];
+    d.items.forEach(function(r){
+      var tr=el("tr","click");
+      tr.appendChild(el("td","",(r.created_at||"").replace("T"," ").slice(0,16)));
+      tr.appendChild(el("td","",r.image_name));
+      var td=el("td");var dot=el("span","dot "+r.indicator);td.appendChild(dot);
+      td.appendChild(document.createTextNode(r.uncertain?"Review: "+r.display_name:r.display_name));tr.appendChild(td);
+      var rs=r.review&&r.review.status;tr.appendChild(el("td","",rs&&rs!=="pending"?rs:"pending"));
+      tr.onclick=function(){showResult(r)};
+      tb.appendChild(tr);
+    });
+    state.offset+=d.items.length;
+    show("more",state.offset<state.total);
+    $("histInfo").textContent=state.total?("Showing "+state.offset+" of "+state.total):"No records yet.";
+  }).catch(function(e){$("histInfo").textContent=e.message});
+}
+$("more").onclick=loadHistory;
+$("allUsers").onchange=function(){state.offset=0;$("hist").tBodies[0].innerHTML="";loadHistory()};
+
+/* ---------- start ---------- */
+loadHealth();
+api("/auth/me").then(setUser).catch(function(){setUser(null)});
+})();
+</script>
+</body>
+</html>

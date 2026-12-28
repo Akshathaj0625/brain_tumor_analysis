@@ -1,0 +1,32 @@
+{
+  "version": "2026-11-seed2",
+  "source_seed": 2,
+  "tensorflow_version": "2.21.0",
+  "selected_by": "validation accuracy of the tuned ensemble (the test set is never used to choose a seed, weight or threshold)",
+  "validation_ensemble_accuracy": 0.9545,
+  "glioma_weight": 2.3,
+  "uncertain_threshold": 0.74,
+  "uncertain_rule": "uncertain if confidence < uncertain_threshold OR the three models do not all predict the same class",
+  "classes": [
+    "glioma",
+    "meningioma",
+    "notumor",
+    "pituitary"
+  ],
+  "reported_metrics": {
+    "tuned_ensemble_test_accuracy": 0.9306,
+    "glioma_weighted_test_accuracy": 0.9394,
+    "glioma_recall_plain": 0.765,
+    "glioma_recall_weighted": 0.823,
+    "gliomas_missed_as_notumor_plain": 14,
+    "gliomas_missed_as_notumor_weighted": 13,
+    "flagged_percent_at_threshold": 10.2,
+    "errors_caught_percent_at_threshold": 61.9,
+    "accuracy_on_unflagged": 0.9742,
+    "gliomas_missed_as_notumor_that_were_flagged": 9,
+    "calibration_error_ece_weighted": 0.014,
+    "tflite_dynq_ensemble_test_accuracy": 0.9275,
+    "tflite_dynq_glioma_weighted_test_accuracy": 0.938125,
+    "tflite_dynq_total_size_MB": 32.53
+  }
+}

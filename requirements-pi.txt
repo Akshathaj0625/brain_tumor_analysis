@@ -1,0 +1,5 @@
+# Raspberry Pi 4 (64-bit OS). No TensorFlow needed.
+numpy
+opencv-python-headless
+ai-edge-litert
+gpiozero
